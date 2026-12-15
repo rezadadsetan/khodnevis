@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>فال‌گوش</h1>
+  <section id="setup">
+    <label>آدرس سرور<input id="url" dir="ltr" placeholder="https://falgoosh.example.com"></label>
+    <label>توکن API (با دسترسی meetings:create)<input id="token" dir="ltr" type="password" placeholder="fgk_..."></label>
+    <button id="save">ذخیره</button>
+  </section>
+  <section id="main" hidden>
+    <label>عنوان<input id="title" placeholder="مثلاً جلسهٔ هفتگی"></label>
+    <label>نوع<select id="kind"><option value="meeting">جلسه</option><option value="class">کلاس</option><option value="interview">مصاحبه</option><option value="call">تماس</option><option value="note">یادداشت صوتی</option></select></label>
+    <label class="row"><input type="checkbox" id="mic"> صدای میکروفون خودم هم ضبط شود</label>
+    <a href="#" id="grantMic" class="small">اجازهٔ میکروفون</a>
+    <label class="row"><input type="checkbox" id="consent"> شرکت‌کنندگان از ضبط باخبرند و موافق‌اند</label>
+    <button id="start" class="primary">● ضبط این تب</button>
+    <button id="stop" hidden>■ توقف و فرستادن</button>
+    <p id="state" class="muted"></p>
+    <a href="#" id="settings" class="small">تنظیمات</a>
+  </section>
+  <script src="popup.js"></script>
+</body></html>

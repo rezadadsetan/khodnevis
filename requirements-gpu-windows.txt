@@ -1,0 +1,4 @@
+# NVIDIA GPU on Windows: CUDA libraries needed by faster-whisper (CTranslate2), installed via pip.
+# Requires an up-to-date NVIDIA driver. The app finds these DLLs automatically.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9,<10

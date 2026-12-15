@@ -1,0 +1,2 @@
+# Optional: speaker separation ("who spoke when"). Pulls in PyTorch (~2 GB).
+pyannote.audio>=3.3,<4

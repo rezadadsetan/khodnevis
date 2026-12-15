@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>ضبط مهمان | فال‌گوش</title>
+  <link rel="stylesheet" href="/style.css?v=team1">
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>فال‌گوش</span></span>
+    <span class="muted small">ضبط مهمان</span>
+  </div></header>
+  <main id="app"><section class="card glass"><p class="muted">در حال بارگذاری…</p></section></main>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = sec => { sec = Math.floor(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); };
+const KIND = { meeting: "جلسه", class: "کلاس", interview: "مصاحبه", call: "تماس", note: "یادداشت صوتی" };
+const token = location.hash.slice(1);
+const app = document.getElementById("app");
+let info, recorder, chunks = [], blob = null, started = 0, tick;
+
+(async () => {
+  const r = await fetch("/api/guest/" + encodeURIComponent(token), { credentials: "omit" });
+  if (!r.ok) {
+    app.innerHTML = `<section class="card glass"><h1>لینک معتبر نیست</h1><p class="muted">${esc((await r.json().catch(() => ({}))).detail || "")}</p></section>`;
+    return;
+  }
+  info = await r.json();
+  app.innerHTML = `<form class="card glass capture-card" id="f">
+    <span class="chip">${KIND[info.kind] || "جلسه"}</span>
+    <h1 dir="auto">${esc(info.title || "ضبط برای " + info.owner)}</h1>
+    <p class="capture-intro">این ضبط برای <b dir="auto">${esc(info.owner)}</b> فرستاده می‌شود و در حساب او ثبت می‌شود. صدا با هم تا ${fmt(info.max_audio_seconds)} و ${info.max_upload_mb} مگابایت.</p>
+    <div class="source-tabs"><button type="button" class="btn active" data-src="record">ضبط با میکروفون</button><button type="button" class="btn" data-src="upload">بارگذاری فایل</button></div>
+    <div id="rec"><div class="recorder"><button type="button" class="btn" id="recBtn">● شروع ضبط</button><span id="recState" class="muted"></span></div>
+      <audio id="preview" controls class="hidden"></audio></div>
+    <div id="up" class="file-zone hidden"><strong id="fileName">یک فایل انتخاب کنید</strong><input type="file" id="file" accept="audio/*,video/*" aria-label="انتخاب فایل"></div>
+    <label for="t">عنوان (اختیاری)</label><input id="t" dir="auto">
+    <label class="switch"><input type="checkbox" id="consent"> همهٔ کسانی که صدایشان ضبط شده با ضبط و فرستادن آن موافق‌اند.</label>
+    <div id="err" class="error" role="alert"></div>
+    <div class="progress hidden" id="prog"><div style="width:0"></div></div>
+    <p><button class="btn primary" id="send">فرستادن</button></p></form>`;
+  let src = "record";
+  document.querySelectorAll("[data-src]").forEach(b => b.onclick = () => {
+    src = b.dataset.src;
+    document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x === b));
+    document.getElementById("rec").classList.toggle("hidden", src !== "record");
+    document.getElementById("up").classList.toggle("hidden", src !== "upload");
+  });
+  const fileInput = document.getElementById("file");
+  fileInput.onchange = () => {
+    const f = fileInput.files[0];
+    document.getElementById("fileName").textContent = f ? f.name : "یک فایل انتخاب کنید";
+    document.getElementById("err").textContent = f && f.size > info.max_upload_mb * 1048576 ? `حجم فایل بیشتر از ${info.max_upload_mb} مگابایت است.` : "";
+  };
+  document.getElementById("recBtn").onclick = toggle;
+  document.getElementById("f").onsubmit = ev => {
+    ev.preventDefault();
+    const err = document.getElementById("err");
+    err.textContent = "";
+    if (!document.getElementById("consent").checked) { err.textContent = "رضایت را تأیید کنید."; return; }
+    const fd = new FormData();
+    if (src === "record") {
+      if (!blob) { err.textContent = "اول ضبط کنید و آن را متوقف کنید."; return; }
+      fd.append("file", blob, "guest." + (blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm"));
+    } else {
+      const f = fileInput.files[0];
+      if (!f) { err.textContent = "یک فایل انتخاب کنید."; return; }
+      if (f.size > info.max_upload_mb * 1048576) { err.textContent = `حجم فایل بیشتر از ${info.max_upload_mb} مگابایت است.`; return; }
+      fd.append("file", f);
+    }
+    fd.append("consent", "true");
+    fd.append("title", document.getElementById("t").value);
+    const xhr = new XMLHttpRequest(), prog = document.getElementById("prog");
+    prog.classList.remove("hidden");
+    document.getElementById("send").disabled = true;
+    xhr.upload.onprogress = e => { if (e.lengthComputable) prog.firstElementChild.style.width = e.loaded / e.total * 100 + "%"; };
+    xhr.onload = () => {
+      if (xhr.status < 300) {
+        window.onbeforeunload = null;
+        app.innerHTML = `<section class="card glass"><h1>فرستاده شد</h1><p>ضبط برای ${esc(info.owner)} ثبت شد و پردازش آن شروع می‌شود. می‌توانید این صفحه را ببندید.</p></section>`;
+      } else {
+        let msg = xhr.statusText; try { msg = JSON.parse(xhr.responseText).detail; } catch {}
+        err.textContent = "فرستاده نشد: " + msg; document.getElementById("send").disabled = false;
+      }
+    };
+    xhr.onerror = () => { err.textContent = "اتصال برقرار نشد."; document.getElementById("send").disabled = false; };
+    xhr.open("POST", "/api/guest/" + encodeURIComponent(token) + "/upload");
+    xhr.send(fd);
+  };
+})();
+
+async function toggle() {
+  const btn = document.getElementById("recBtn"), state = document.getElementById("recState"), preview = document.getElementById("preview");
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { state.textContent = "ضبط در این مرورگر یا روی آدرس بدون HTTPS ممکن نیست. فایل را بارگذاری کنید."; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    chunks = []; blob = null;
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(tick);
+      blob = new Blob(chunks, { type: recorder.mimeType });
+      preview.src = URL.createObjectURL(blob); preview.classList.remove("hidden");
+      btn.textContent = "● ضبط دوباره"; state.textContent = "ضبط شد " + fmt((Date.now() - started) / 1000);
+    };
+    recorder.start(10000); started = Date.now();
+    btn.textContent = "■ توقف"; preview.classList.add("hidden");
+    window.onbeforeunload = () => "ضبط در جریان است";
+    tick = setInterval(() => {
+      const sec = (Date.now() - started) / 1000;
+      if (sec >= info.max_audio_seconds) recorder.stop();
+      else state.innerHTML = `<span class="rec-dot"></span> در حال ضبط ${fmt(sec)}`;
+    }, 500);
+  } catch (e) { state.textContent = "میکروفون در دسترس نیست: " + e.message; }
+}
+</script>
+</body>
+</html>

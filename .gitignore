@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/
+.pytest_cache/
+# local-only / never commit
+transcription-main/
+Handy Portable Mode
+*.tar
+*.tar.gz
+*.db
+*.db.bak-*
+tls/
+*.key
+*.pem
+falgoosh-ca.crt
+requirements-offline.txt

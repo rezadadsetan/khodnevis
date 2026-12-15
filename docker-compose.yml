@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        WITH_DIARIZATION: "false"   # set "true" to include pyannote
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./models:/models          # Whisper / pyannote model cache (download once)
+    restart: unless-stopped
+    # Uncomment on a server with an NVIDIA GPU (needs nvidia-container-toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]

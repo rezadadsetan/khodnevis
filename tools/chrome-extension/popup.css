@@ -1,0 +1,8 @@
+body { width: 300px; margin: 0; padding: 14px; font: 13px/1.7 Vazirmatn, Tahoma, sans-serif; color: #1d1d1f; background: linear-gradient(160deg, #e3f3eb, #f6f7f9); }
+h1 { font-size: 16px; margin: 0 0 10px; color: #00704f; }
+label { display: block; margin-bottom: 8px; color: #5b6662; }
+label.row { display: flex; gap: 6px; align-items: center; color: #1d1d1f; }
+input:not([type=checkbox]), select { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 6px 10px; border: 1px solid #d5dcd8; border-radius: 10px; font: inherit; background: #fff; }
+button { width: 100%; margin-top: 6px; padding: 8px; border: 1px solid #d5dcd8; border-radius: 9999px; background: #fff; font: inherit; cursor: pointer; }
+button.primary { background: #00704f; color: #fff; border-color: transparent; font-weight: bold; }
+.muted { color: #5b6662; } .small { font-size: 12px; color: #00704f; }

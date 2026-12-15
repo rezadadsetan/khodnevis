@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Falgoosh recorder",
+  "short_name": "Falgoosh",
+  "version": "1.0.0",
+  "description": "ضبط صدای تب جلسه (Google Meet، Skyroom و ...) و فرستادن آن به فال‌گوش",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "فال‌گوش"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "downloads"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "128": "icon128.png"
+  }
+}

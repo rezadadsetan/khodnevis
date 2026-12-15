@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: falgoosh-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: falgoosh
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: falgoosh}
+  template:
+    metadata:
+      labels: {app: falgoosh}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: web
+          image: IMAGE_PLACEHOLDER
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef: {name: falgoosh-env}
+          resources:
+            requests: {cpu: "6", memory: 8Gi, ephemeral-storage: 4Gi}
+            limits: {cpu: "8", memory: 16Gi, ephemeral-storage: 12Gi}
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: falgoosh-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: falgoosh
+spec:
+  selector: {app: falgoosh}
+  ports:
+    - {port: 8080, targetPort: 8080}
