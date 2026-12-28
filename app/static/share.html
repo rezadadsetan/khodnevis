@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>صورت‌جلسهٔ اشتراکی | فال‌گوش</title>
-  <link rel="stylesheet" href="/style.css?v=team1">
+  <title>صورت‌جلسهٔ اشتراکی | خودنویس</title>
+  <link rel="stylesheet" href="/style.css?v=khodnevis1">
 </head>
 <body>
   <header class="topbar"><div class="topbar-inner">
     <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span>فال‌گوش</span></span>
+      <span>خودنویس</span></span>
     <span class="muted small">نسخهٔ فقط‌خواندنی</span>
   </div></header>
   <main id="app"><section class="card glass"><p class="muted">در حال بارگذاری…</p></section></main>
@@ -28,7 +28,7 @@ const list = (title, items, fn) => items && items.length ? `<section class="out-
     const r = await fetch("/api/public/share/" + encodeURIComponent(token), { credentials: "omit" });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "این لینک معتبر نیست.");
     const m = await r.json(), x = m.minutes || {};
-    document.title = m.title + " | فال‌گوش";
+    document.title = m.title + " | خودنویس";
     const multi = new Set(m.transcript.map(t => t.speaker)).size > 1;
     app.innerHTML = `<section class="card glass result-header"><span class="chip">${KIND[m.kind] || "جلسه"}</span>
       <h1 dir="auto">${esc(m.title)}</h1><p class="muted small">${new Date(m.created_at).toLocaleDateString("fa-IR", { dateStyle: "long" })}${m.duration ? " · " + fmt(m.duration) : ""}</p></section>

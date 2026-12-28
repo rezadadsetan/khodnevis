@@ -1,6 +1,6 @@
 /* Offline shell for the installed app. API responses are never cached: they hold meeting data. */
 const SHELL = "falgoosh-shell-team1";
-const FILES = ["/", "/index.html", "/style.css?v=team1", "/app.js?v=team1", "/Vazirmatn-Regular.woff2", "/Vazirmatn-Bold.woff2", "/icon.svg"];
+const FILES = ["/", "/index.html", "/style.css?v=khodnevis1", "/app.js?v=khodnevis1", "/Vazirmatn-Regular.woff2", "/Vazirmatn-Bold.woff2", "/icon.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(keys =>
   Promise.all(keys.filter(k => k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));

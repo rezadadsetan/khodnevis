@@ -611,7 +611,12 @@ def guest_upload(token: str, request: Request, file: UploadFile = File(...), con
         if owner is None or not owner.active:
             raise HTTPException(404, "این لینک ضبط معتبر نیست.")
         # Claim one use first, so two parallel uploads cannot both pass a one-time link
-        claimed = s.query(db.GuestLink).filter(db.GuestLink.token == token, db.GuestLink.uses == g.uses).update({"uses": g.uses + 1})
+        claimed = s.query(db.GuestLink).filter(
+            db.GuestLink.token == token,
+            db.GuestLink.revoked == 0,
+            db.GuestLink.expires_at >= _now(),
+            db.GuestLink.uses < db.GuestLink.max_uses,
+        ).update({"uses": db.GuestLink.uses + 1}, synchronize_session=False)
         s.commit()
         if not claimed:
             raise HTTPException(409, "این لینک همین حالا استفاده شد.")

@@ -26,10 +26,10 @@ EVENTS = ("meeting.done", "meeting.failed")
 # ---------- webhooks ----------
 def check_webhook_url(url: str) -> None:
     u = urlparse(url)
-    if u.scheme not in ("http", "https") or not u.hostname:
+    if u.scheme not in ("http", "https") or not u.hostname or u.username is not None or u.password is not None:
         raise ValueError("آدرس باید با http یا https شروع شود.")
     allowed = [h.strip().lower() for h in settings.webhook_allowed_hosts.split(",") if h.strip()]
-    if allowed and u.hostname.lower() not in allowed:
+    if not allowed or u.hostname.lower() not in allowed:
         raise ValueError("این میزبان در فهرست مجاز webhook نیست (WEBHOOK_ALLOWED_HOSTS).")
 
 
@@ -52,6 +52,11 @@ def sign(secret: str, body: bytes, ts: str) -> str:
 
 def _deliver(hook_id: int, url: str, secret: str, body: bytes) -> None:
     status = ""
+    try:
+        check_webhook_url(url)
+    except ValueError:
+        log.warning("Webhook %s blocked by destination policy", hook_id)
+        return
     for attempt in range(3):
         ts = str(int(time.time()))
         try:
@@ -122,6 +127,10 @@ def send(recipients: list[str], subject: str, body: str, attachment: tuple[str, 
         msg.add_attachment(attachment[1], maintype="application",
                            subtype="vnd.openxmlformats-officedocument.wordprocessingml.document", filename=attachment[0])
     ctx = ssl.create_default_context()
+    if settings.smtp_security not in {"ssl", "starttls", "none"}:
+        raise ValueError("Invalid SMTP_SECURITY setting")
+    if settings.smtp_security == "none" and settings.smtp_user:
+        raise ValueError("SMTP credentials require TLS")
     if settings.smtp_security == "ssl":
         server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, context=ctx, timeout=30)
     else:

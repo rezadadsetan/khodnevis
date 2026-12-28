@@ -1,4 +1,4 @@
-/* فال‌گوش — vanilla JS single-page app (no build step). */
+/* خودنویس — vanilla JS single-page app (no build step). */
 const $app = document.getElementById("app");
 let CONFIG = {};
 let pollTimer = null;
@@ -104,7 +104,7 @@ async function renderList() {
   $app.innerHTML = `
     <section class="workspace-hero glass">
       <div>
-        <p class="eyebrow">فال‌گوش</p>
+        <p class="eyebrow">خودنویس</p>
         <h1>متن جلسه، بدون دوباره‌گوش‌دادن</h1>
         <p>صدای جلسه را ضبط کنید یا فایلش را بدهید. متن زمان‌دار و خلاصه همین‌جا آماده می‌شود.</p>
         <div class="hero-actions">
@@ -916,7 +916,7 @@ function renderLogin(message = "") {
   document.querySelector(".topbar .nav").classList.add("hidden");
   $app.innerHTML = `
   <form class="card glass capture-card login-card" id="loginForm">
-    <h1>ورود به فال‌گوش</h1>
+    <h1>ورود به خودنویس</h1>
     <p class="capture-intro">با نام کاربری سازمانی که مدیر سیستم برایتان ساخته وارد شوید.</p>
     <label for="lu">نام کاربری</label><input id="lu" name="username" dir="ltr" autocomplete="username" required>
     <label for="lp">رمز</label><input id="lp" name="password" type="password" dir="ltr" autocomplete="current-password" required>

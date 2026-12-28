@@ -190,6 +190,9 @@ def test_webhook_signed_delivery_and_events_feed(admin, monkeypatch):
     monkeypatch.setattr(integrations.httpx, "post", lambda url, content, timeout, headers: sent.append((url, content, headers)) or type("R", (), {"status_code": 200})())
     monkeypatch.setattr(integrations.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda self: target(*args)})())
     c = user(admin, "hooker")
+    monkeypatch.setattr(settings, "webhook_allowed_hosts", "")
+    assert c.post("/api/webhooks", json={"url": "http://n8n.local/hook", "events": ["meeting.done"]}).status_code == 422
+    monkeypatch.setattr(settings, "webhook_allowed_hosts", "n8n.local")
     assert c.post("/api/webhooks", json={"url": "ftp://x", "events": ["meeting.done"]}).status_code == 422
     secret = c.post("/api/webhooks", json={"url": "http://n8n.local/hook", "events": ["meeting.done"]}).json()["secret"]
     mid = meeting(uid("hooker"))
@@ -197,6 +200,9 @@ def test_webhook_signed_delivery_and_events_feed(admin, monkeypatch):
     url, body, headers = sent[-1]
     assert url == "http://n8n.local/hook" and json.loads(body)["meeting_id"] == mid
     assert headers["X-Falgoosh-Signature"] == "sha256=" + integrations.sign(secret, body, headers["X-Falgoosh-Timestamp"])
+    monkeypatch.setattr(settings, "webhook_allowed_hosts", "")
+    worker.notify(mid, "meeting.done")
+    assert len(sent) == 1
     feed = c.get("/api/events").json()
     assert feed[-1]["meeting_id"] == mid and feed[-1]["type"] == "meeting.done"
     other = user(admin, "nosy")
